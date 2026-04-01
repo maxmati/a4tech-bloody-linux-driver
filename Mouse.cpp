@@ -50,12 +50,12 @@ void Mouse::discoverDevices() {
                     continue;
             }
 
-            // Включаем автоматическую отвязку драйвера ядра для всех интерфейсов
+            // Enable automatic kernel driver unbinding for all interfaces
             libusb_set_auto_detach_kernel_driver(currentDevice, 1);
             
-            // Пытаемся захватить интерфейс 2 (который использует Bloody для управления)
+            // Trying to capture interface 2 (which Bloody uses for control)
             if (libusb_claim_interface(currentDevice, 2) != 0) {
-                // Если интерфейс 2 не пошел, пробуем 1 или 0 (иногда PID меняет нумерацию)
+                // If interface 2 doesn't work, try 1 or 0 (sometimes the PID changes numbering)
                 if (libusb_claim_interface(currentDevice, 1) != 0) {
                      libusb_claim_interface(currentDevice, 0);
                 }
