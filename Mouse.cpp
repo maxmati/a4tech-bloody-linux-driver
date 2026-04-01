@@ -50,11 +50,16 @@ void Mouse::discoverDevices() {
                     continue;
             }
 
-            if(libusb_kernel_driver_active(currentDevice, 2) == 1)
-                if(libusb_detach_kernel_driver(currentDevice, 2) != 0) {
-                    libusb_close(currentDevice);
-                    continue;
+            // Включаем автоматическую отвязку драйвера ядра для всех интерфейсов
+            libusb_set_auto_detach_kernel_driver(currentDevice, 1);
+            
+            // Пытаемся захватить интерфейс 2 (который использует Bloody для управления)
+            if (libusb_claim_interface(currentDevice, 2) != 0) {
+                // Если интерфейс 2 не пошел, пробуем 1 или 0 (иногда PID меняет нумерацию)
+                if (libusb_claim_interface(currentDevice, 1) != 0) {
+                     libusb_claim_interface(currentDevice, 0);
                 }
+            }
 
             devices.insert(std::pair<int, libusb_device_handle*>(libusb_get_device_address(devs[i]), currentDevice));
 
@@ -137,7 +142,7 @@ int Mouse::readFromMouse(uint8_t *request, size_t requestSize, uint8_t *response
         cout<<"Unnable to receive data"<<endl;
         return -2;
     }
-
+    return 0;
 
 }
 
